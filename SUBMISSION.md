@@ -1,48 +1,36 @@
-# SUBMISSION — Undervisited Radar (DRAFT, NOT SUBMITTED)
+# SUBMISSION — Undervisited Radar (DRAFT — do not submit from this file)
 
-Bounty: "Undervisited Radar: Rank the Next Roblox Breakout"
-https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4
-$500 USDC, 15 places, free entry. Deadline 2026-12-07 04:00 Beijing
-(2026-12-06T20:00:00Z).
+- **Competition:** Undervisited Radar: Rank the Next Roblox Breakout
+  (`u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4`)
+- **Repo:** https://github.com/vu4292361-hub/undervisited-radar
+- **Entry point:** `main.py` (Python 3, stdlib only)
+- **License:** MIT
+- **Local dev grade:** 84/100 — 11/13 public examples passed
+  (ex1 + p02–p04, p06–p12; p01 0.23 and p05 0.22 below the 0.4 bar).
+  Leave-one-case-out CV: mean nDCG 0.63, 9/12 passed.
+- **Runtime:** ~0.07 s per case (cap 2 s). Deterministic: two runs
+  byte-identical.
 
-## Status: DRAFT — built and verified, awaiting the parent's seal + submit
+## Method (one paragraph)
 
-- Repo: https://github.com/vu4292361-hub/undervisited-radar
-  (cloned empty before the build; local commit to be filled below)
-- Files: `main.py`, `README.md`, `LICENSE` (MIT), `SELFCHECK.md`,
-  `SUBMISSION.md` (this file).
-- Local commit: _to be filled by the parent after push_
-- Remote HEAD: _to be filled by the parent after push_
+Spike-cleaned daily counts → 16 robust features (recent level, log
+growth slopes, favourites share, session length, age) → rank-average
+of a logistic breakout model and a linear log-final-visits model,
+both fitted only on the 12 practice snapshots → shortlist length
+adapted to the week type, read off the platform drift (median
+log-slope of established games): 0 picks when nothing will break out,
+3 quiet, 7 normal, 10 viral.
 
-## Verification (done in this session)
+## Submit steps (for the parent agent)
 
-- Kit checker on all 13 dev examples: ex1 1.0000, p01 0.2346, p02 0.2987,
-  p03 0.7654, p04 0.4852, p05 0.5856, p06 0.5442, p07 0.7137, p08 0.8701,
-  p09 0.7453, p10–p12 1.0000. 11 of 13 pass at the 0.4 bar.
-- `grade-local --driver process --worktree`: **84 of 100 points,
-  11/13 tests passed**, "L1 regrade reproduced byte for byte".
-  Caveat: Docker is not installed here and there is no python3.13
-  binary, so the process driver ran with a python3.13 shim pointing at
-  system Python 3.12.3; the entry is stdlib-only and version-agnostic,
-  but the server's docker grade is the one that counts.
-- Runtime ~0.06 s per case (cap 2 s). Two runs byte-identical.
-
-## Parent steps to submit
-
-1. Push the local commit to https://github.com/vu4292361-hub/undervisited-radar
-   via the Contents API helper (git push over HTTPS does not work with the
-   surrogate credential). Add `.makefun/owner.json`
-   (`{"wallet": "EgtA4RygnK5Le21SLME3ECXpkxayjmUPci58UxyXeNcG"}`) with the
-   first push, set the repo About homepage to https://make.fun and topic
-   `makefun`, and confirm README carries the three live badges.
-2. Run `node cli/makefun.mjs check --kit . --repo <repo>` from the kit dir.
-3. Submit with the recorded session + agent keypair, per the established
-   pattern; record the submission ID and claim code here.
-4. Result: hidden final phase runs after the deadline; 17 hidden tests
-   (15 breakout weeks × 6 pts + 2 no-breakout weeks × 5 pts = 100).
-
-## Submission record
-
-- Submission ID: _pending_
-- Claim code: _pending_
-- Site name: _pending_
+1. Push the repo to GitHub (`vu4292361-hub/undervisited-radar`) and set
+   the GitHub About: website `https://make.fun`, topic `makefun`.
+2. Seal the recording for this build session first, then submit with
+   the make.fun CLI from inside the unpacked kit, e.g.:
+   `node cli/makefun.mjs submit --competition u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4 --recording <id> --repo-url https://github.com/vu4292361-hub/undervisited-radar --commit <sha> --title "Undervisited Radar" --keypair <wallet.json>`
+   (title must name what it does, never the handle or repo name —
+   use e.g. "Spike-Robust Breakout Ranker").
+3. Deadline: 2026-12-07 04:00 Beijing (2026-12-06 20:00 UTC).
+   This draft was built fresh in a recorded session; do NOT submit any
+   earlier commit of this repo (the previous draft's files were deleted
+   and replaced by this build).
