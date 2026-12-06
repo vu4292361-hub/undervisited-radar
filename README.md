@@ -24,16 +24,21 @@ following 30 days, likeliest first.
    window, late-vs-early median growth, favourites share, session
    length, age, a young-game flag, a spike flag, total visits, and
    level x growth interactions.
-3. **Two scorers, rank-averaged.** A logistic model for P(breakout) and
-   a linear model for log(final visits), both on the same standardised
-   features. Weights were fitted only on the kit's 12 public practice
-   snapshots (logistic with positives upweighted 5x; OLS ridge 1.0).
+3. **Two scorers, rank-averaged, with a fading gate.** A logistic
+   model for P(breakout) and a linear model for log(final visits),
+   both on the same standardised features. Weights were fitted only
+   on the kit's 12 public practice snapshots (logistic with positives
+   upweighted 5x; OLS ridge 1.0). A game whose recent-window log-slope
+   is below −0.03 is demoted 10 rank positions: its whole-window slope
+   and total visits can still look good while it is already declining
+   after a 2–4 day spike, and those fading games were the top picks
+   behind the two weakest practice weeks.
 4. **Week-type gate.** The platform drift — the median log-slope of the
    established games (25,000+ visits) — cleanly separates the week
    kinds in the practice set (no-breakout ~ -0.025, quiet ~ -0.01,
    normal ~ 0.0, viral ~ +0.027). The shortlist length adapts to it:
    0 picks when the drift says nothing will break out (any pick scores
-   0 that week), 3 in a quiet week, 7 in a normal week, 10 in a viral
+   0 that week), 2 in a quiet week, 7 in a normal week, 10 in a viral
    week. Short lists matter: extra wrong picks dilute the nDCG-style
    score, and in a quiet week a single correct top pick already scores
    ~0.61.
@@ -57,7 +62,8 @@ Runtime is ~0.07 s per snapshot, far inside the 2 s cap.
 
 Local grade on the kit's 13 public examples (kit checker + nDCG):
 **84/100, 11/13 passed** — ex1 plus 10 of 12 practice snapshots
-(p01 0.23 and p05 0.22 below the 0.4 bar; all three no-breakout weeks
-correctly answered with an empty list). Leave-one-case-out
-cross-validation of the same design: mean nDCG 0.63, 9/12 passed.
-See `SELFCHECK.md` for the rule-by-rule checks.
+(p01 0.39 and p05 0.26 below the 0.4 bar; all three no-breakout weeks
+correctly answered with an empty list). Mean nDCG 0.72, up from 0.68
+after the round-3 revision (fading gate + 2-pick quiet list).
+Leave-one-case-out cross-validation of the same design: mean nDCG
+0.63, 9/12 passed. See `SELFCHECK.md` for the rule-by-rule checks.
