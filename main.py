@@ -22,8 +22,16 @@ Method (fitted only on the kit's 12 public practice snapshots):
     cleanly separates the week kinds (no-breakout ~ -0.025, quiet ~ -0.01,
     normal ~ 0.0, viral ~ +0.027).  The shortlist length adapts to it:
     0 picks when the drift says nothing will break out (any pick scores
-    0 that week), 3 in a quiet week, 7 in a normal week, 10 in a viral
-    week.  Short lists matter: extra wrong picks dilute the score.
+    0 that week), 2 in a quiet week, 7 in a normal week, 10 in a viral
+    week.  Short lists matter: extra wrong picks dilute the score, and
+    in a quiet week (2-4 breakouts) a single correct top pick already
+    scores ~0.61.
+  * Fading games are demoted: a game whose recent-window log-slope is
+    clearly negative is pushed 10 rank positions down the combined
+    order.  Its whole-window slope and total visits still look good
+    (a 2-4 day spike in the middle of the window inflates both), so
+    without this the ranker spends its top picks on games already
+    declining — the failure behind the two weakest practice weeks.
 
 I/O: the grader mounts one case at /input/<id>.in and reads
 /output/<id>.out.  This program also accepts an input/output path pair
@@ -63,8 +71,13 @@ OLS_W = [9.049839, -1.656543, 1.400014, 0.676616, 0.718855, -0.245689,
 
 # Week-drift cutoffs (median log-slope of established games) and list caps.
 DRIFT_NONE = -0.018   # at or below: expect no breakouts -> empty list
-DRIFT_QUIET = -0.002  # at or below: quiet week -> 3 picks
+DRIFT_QUIET = -0.002  # at or below: quiet week -> 2 picks
 DRIFT_NORMAL = 0.012  # at or below: normal week -> 7 picks; above: viral -> 10
+
+# Fading gate: a game whose recent-window slope (feature 4) is below this
+# is demoted by FADE_PENALTY rank positions in the combined order.
+FADE_SLOPE = -0.03
+FADE_PENALTY = 10.0
 
 
 def median(xs):
@@ -194,7 +207,7 @@ def list_cap(drift):
     if drift <= DRIFT_NONE:
         return 0
     if drift <= DRIFT_QUIET:
-        return 3
+        return 2
     if drift <= DRIFT_NORMAL:
         return 7
     return 10
@@ -210,17 +223,21 @@ def rank(snapshot):
         f = features(g)
         p_log = sigmoid(linear(LOG_W, f))
         p_ols = linear(OLS_W, f)
-        scored.append((g["id"], p_log, p_ols))
+        # Fading gate: a game already declining over the recent window
+        # is demoted, however good its whole-window slope looks.
+        fade = FADE_PENALTY if f[4] < FADE_SLOPE else 0.0
+        scored.append((g["id"], p_log, p_ols, fade))
     # Rank each scorer descending; ties break by game id (deterministic).
     by_log = sorted(scored, key=lambda t: (-t[1], t[0]))
     by_ols = sorted(scored, key=lambda t: (-t[2], t[0]))
-    rank_log = {gid: i for i, (gid, _, _) in enumerate(by_log)}
-    rank_ols = {gid: i for i, (gid, _, _) in enumerate(by_ols)}
+    rank_log = {gid: i for i, (gid, _, _, _) in enumerate(by_log)}
+    rank_ols = {gid: i for i, (gid, _, _, _) in enumerate(by_ols)}
     combined = sorted(scored,
-                      key=lambda t: ((rank_log[t[0]] + rank_ols[t[0]]) / 2.0,
+                      key=lambda t: ((rank_log[t[0]] + rank_ols[t[0]]) / 2.0
+                                     + t[3],
                                      t[0]))
     cap = list_cap(platform_drift(games))
-    return [gid for gid, _, _ in combined[:cap]]
+    return [gid for gid, _, _, _ in combined[:cap]]
 
 
 def run_text(text):
